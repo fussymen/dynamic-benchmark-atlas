@@ -1142,6 +1142,7 @@ function renderSemanticPlot(data) {
     );
   }
 
+  if (!el.on) return;
   el.on("plotly_click", (ev) => {
     const pt = ev.points && ev.points[0] && ev.points[0].customdata;
     if (!pt) return;
@@ -2071,8 +2072,33 @@ function bindEvents() {
   });
 }
 
+// The vendored file and both original mirrors carry the same Plotly 2.35.2 build.
+async function restoreCharts() {
+  for (const host of ["s4.zstatic.net", "cdn.bootcdn.net"]) {
+    const script = document.createElement("script");
+    script.src = "https://" + host + "/ajax/libs/plotly.js/2.35.2/plotly.min.js";
+    script.crossOrigin = "anonymous";
+    script.integrity = "sha256-bSEmbOG9fZ5atOEVmJxwwg3gOC/Zc6jyarWGGeuk1gM=";
+    script.referrerPolicy = "no-referrer";
+    await new Promise(resolve => {
+      const timeout = setTimeout(() => { script.remove(); resolve(); }, 25000);
+      script.onload = script.onerror = () => { clearTimeout(timeout); resolve(); };
+      document.head.append(script);
+    });
+    if (window.Plotly) return;
+  }
+  // Keep routes, tables, the overview and local reports available during an outage.
+  window.Plotly = {
+    newPlot(container) {
+      container.textContent = "图表库加载失败，请检查网络后刷新。表格和总览仍可用。";
+      container.setAttribute("role", "status");
+    }
+  };
+}
+
 async function bootstrap() {
   bindEvents();
+  if (!window.Plotly) await restoreCharts();
   const initialPage = parseRouteFromHash();
   await initOverview();
   await Promise.all([
