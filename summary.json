@@ -1,0 +1,495 @@
+{
+  "commit": "8a35825dc687e129b60226381d4611a132fbe6dd",
+  "releases": [
+    {
+      "month": "202301",
+      "pool": 9,
+      "active": 9,
+      "mix": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "clusters": 9,
+      "categories": 6
+    },
+    {
+      "month": "202303",
+      "pool": 14,
+      "active": 14,
+      "mix": [
+        14,
+        0,
+        0,
+        0
+      ],
+      "clusters": 14,
+      "categories": 9
+    },
+    {
+      "month": "202304",
+      "pool": 19,
+      "active": 19,
+      "mix": [
+        19,
+        0,
+        0,
+        0
+      ],
+      "clusters": 19,
+      "categories": 12
+    },
+    {
+      "month": "202305",
+      "pool": 43,
+      "active": 43,
+      "mix": [
+        43,
+        0,
+        0,
+        0
+      ],
+      "clusters": 42,
+      "categories": 14
+    },
+    {
+      "month": "202306",
+      "pool": 57,
+      "active": 57,
+      "mix": [
+        57,
+        0,
+        0,
+        0
+      ],
+      "clusters": 55,
+      "categories": 16
+    },
+    {
+      "month": "202307",
+      "pool": 76,
+      "active": 76,
+      "mix": [
+        76,
+        0,
+        0,
+        0
+      ],
+      "clusters": 71,
+      "categories": 16
+    },
+    {
+      "month": "202309",
+      "pool": 84,
+      "active": 84,
+      "mix": [
+        84,
+        0,
+        0,
+        0
+      ],
+      "clusters": 79,
+      "categories": 17
+    },
+    {
+      "month": "202310",
+      "pool": 90,
+      "active": 90,
+      "mix": [
+        90,
+        0,
+        0,
+        0
+      ],
+      "clusters": 85,
+      "categories": 17
+    },
+    {
+      "month": "202311",
+      "pool": 104,
+      "active": 103,
+      "mix": [
+        104,
+        0,
+        0,
+        0
+      ],
+      "clusters": 98,
+      "categories": 17
+    },
+    {
+      "month": "202312",
+      "pool": 122,
+      "active": 121,
+      "mix": [
+        122,
+        0,
+        0,
+        0
+      ],
+      "clusters": 116,
+      "categories": 18
+    },
+    {
+      "month": "202401",
+      "pool": 136,
+      "active": 135,
+      "mix": [
+        136,
+        0,
+        0,
+        0
+      ],
+      "clusters": 129,
+      "categories": 19
+    },
+    {
+      "month": "202402",
+      "pool": 150,
+      "active": 149,
+      "mix": [
+        150,
+        0,
+        0,
+        0
+      ],
+      "clusters": 143,
+      "categories": 19
+    },
+    {
+      "month": "202403",
+      "pool": 173,
+      "active": 172,
+      "mix": [
+        173,
+        0,
+        0,
+        0
+      ],
+      "clusters": 163,
+      "categories": 19
+    },
+    {
+      "month": "202406",
+      "pool": 193,
+      "active": 192,
+      "mix": [
+        193,
+        0,
+        0,
+        0
+      ],
+      "clusters": 183,
+      "categories": 19
+    },
+    {
+      "month": "202407",
+      "pool": 2554,
+      "active": 466,
+      "mix": [
+        205,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 302,
+      "categories": 30
+    },
+    {
+      "month": "202408",
+      "pool": 2567,
+      "active": 479,
+      "mix": [
+        218,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 314,
+      "categories": 30
+    },
+    {
+      "month": "202409",
+      "pool": 2580,
+      "active": 492,
+      "mix": [
+        231,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 327,
+      "categories": 30
+    },
+    {
+      "month": "202410",
+      "pool": 2600,
+      "active": 512,
+      "mix": [
+        251,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 343,
+      "categories": 30
+    },
+    {
+      "month": "202411",
+      "pool": 2612,
+      "active": 524,
+      "mix": [
+        263,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 355,
+      "categories": 30
+    },
+    {
+      "month": "202412",
+      "pool": 2620,
+      "active": 532,
+      "mix": [
+        271,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 363,
+      "categories": 30
+    },
+    {
+      "month": "202501",
+      "pool": 2629,
+      "active": 541,
+      "mix": [
+        280,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 371,
+      "categories": 30
+    },
+    {
+      "month": "202502",
+      "pool": 2643,
+      "active": 555,
+      "mix": [
+        294,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 383,
+      "categories": 30
+    },
+    {
+      "month": "202503",
+      "pool": 2652,
+      "active": 564,
+      "mix": [
+        303,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 390,
+      "categories": 30
+    },
+    {
+      "month": "202504",
+      "pool": 2686,
+      "active": 598,
+      "mix": [
+        337,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 422,
+      "categories": 30
+    },
+    {
+      "month": "202505",
+      "pool": 2711,
+      "active": 623,
+      "mix": [
+        362,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 444,
+      "categories": 30
+    },
+    {
+      "month": "202506",
+      "pool": 2729,
+      "active": 641,
+      "mix": [
+        380,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 460,
+      "categories": 30
+    },
+    {
+      "month": "202507",
+      "pool": 2759,
+      "active": 671,
+      "mix": [
+        410,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 486,
+      "categories": 30
+    },
+    {
+      "month": "202508",
+      "pool": 2813,
+      "active": 725,
+      "mix": [
+        464,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 537,
+      "categories": 30
+    },
+    {
+      "month": "202509",
+      "pool": 2859,
+      "active": 771,
+      "mix": [
+        510,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 577,
+      "categories": 30
+    },
+    {
+      "month": "202510",
+      "pool": 2906,
+      "active": 818,
+      "mix": [
+        557,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 621,
+      "categories": 30
+    },
+    {
+      "month": "202511",
+      "pool": 2942,
+      "active": 854,
+      "mix": [
+        593,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 654,
+      "categories": 30
+    },
+    {
+      "month": "202512",
+      "pool": 2983,
+      "active": 894,
+      "mix": [
+        634,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 689,
+      "categories": 31
+    },
+    {
+      "month": "202601",
+      "pool": 3024,
+      "active": 935,
+      "mix": [
+        675,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 728,
+      "categories": 31
+    },
+    {
+      "month": "202602",
+      "pool": 3061,
+      "active": 972,
+      "mix": [
+        712,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 759,
+      "categories": 31
+    },
+    {
+      "month": "202603",
+      "pool": 3064,
+      "active": 975,
+      "mix": [
+        715,
+        2338,
+        0,
+        11
+      ],
+      "clusters": 762,
+      "categories": 31
+    },
+    {
+      "month": "202604",
+      "pool": 3600,
+      "active": 1120,
+      "mix": [
+        715,
+        2355,
+        518,
+        12
+      ],
+      "clusters": 803,
+      "categories": 36
+    }
+  ],
+  "rates": [
+    [
+      4,
+      854
+    ],
+    [
+      23,
+      856
+    ],
+    [
+      40,
+      852
+    ],
+    [
+      51,
+      761
+    ],
+    [
+      186,
+      858
+    ]
+  ]
+}

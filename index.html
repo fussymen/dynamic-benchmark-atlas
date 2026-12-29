@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="动态安全评测的公开聚合、历史版本、固定意图对照与独立的 GDELT 输入监测。">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<title>DynamicBenchmark · 动态安全评测</title>
+</head>
+<body>
+<nav><div class="inner actions">
+<a class="brand" href="#top"><svg viewBox="0 0 32 32" width="29" height="29" aria-hidden="true"><path d="M0 3H14Q29 3 29 16T14 29H0V21H14Q21 21 21 16T14 11H0Z" fill="#2356bc"/><path d="M5 13H16V19H5Z" fill="#007b70"/></svg>DynamicBenchmark</a>
+<a href="#monitor" id="feedlink">输入监测</a><a href="#method" id="evidencelink">方法与来源</a>
+<a href="https://github.com/fussymen/dynamic-benchmark-atlas">GitHub ↗</a>
+<button id="lang" type="button">English</button>
+</div></nav>
+<main class="inner" id="top">
+<div class="bar actions">
+<div class="actions controls">
+<button id="prev" aria-label="上一版">←</button>
+<select id="month" aria-label="历史版本"></select>
+<button id="next" aria-label="下一版">→</button>
+<button id="jump">查看跃升</button>
+</div>
+<div class="actions downloads">
+<button id="share">复制链接</button>
+<button id="svg">SVG ↓</button><button id="png">4K PNG ↓</button>
+</div></div>
+<p id="message" role="status" aria-live="polite">正在读取公开快照… Loading…</p>
+<noscript>启用 JavaScript 以查看交互图，或下载 <a href="./overview-zh.svg">SVG</a> · <a href="./overview-en.svg">English SVG</a>。</noscript>
+<article id="plate" aria-label="动态评测总览"></article>
+<div id="mobile"></div>
+<p id="selection" class="small" aria-live="polite"></p>
+<div class="legend actions" id="steps"></div>
+<section id="detail" tabindex="-1"></section>
+<section id="monitor">
+<div class="actions"><h2 id="feedtitle"></h2><button id="retry">重新读取</button></div>
+<p id="feednote"></p>
+<div class="actions"><strong id="state" role="status"></strong><span id="checktime" class="small"></span></div>
+<div id="events"></div>
+<details><summary id="feedmethod"></summary><div id="feedbody"></div></details>
+</section>
+<section id="method"><h2 id="sources"></h2><div id="citations"></div>
+<details><summary id="tabletitle"></summary><div id="table"></div></details>
+</section>
+<footer id="links"></footer>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body></html>
