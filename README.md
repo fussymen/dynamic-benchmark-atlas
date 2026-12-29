@@ -16,6 +16,8 @@
 
 ## External input monitor
 
+Data for the monitor and all portal intake receipts comes from [The GDELT Project](https://www.gdeltproject.org/). Please retain this credit and link if sharing the aggregates.
+
 The [full portal preview](portal/?overview=202604-en&intake=1#/overview) also shows selected receipts from an independent scheduled collector. These are static aggregates. Events and GKG count different units and cannot be added or used as intent counts. The portal verifies each file against the selected SHA-256 and schema. The [receipt index](portal/overview/receipts/index.json) can retain earlier, verified batches for recovery. Collection on the receiver continues when the browser closes. There is no direct connection from the public page to that receiver.
 
 The browser polls the [GDELT Project](https://www.gdeltproject.org/data.html) [event manifest](https://data.gdeltproject.org/gdeltv2/lastupdate.txt) every five minutes while open. It retrieves the latest export and at most one preceding export, checks the file size and ZIP integrity, validates the batch clock and counts distinct event IDs within each file. See the [official codebook](https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf).
