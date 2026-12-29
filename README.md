@@ -16,6 +16,8 @@
 
 ## External input monitor
 
+Open the portal's batch details to inspect up to eight consecutive quarter-hours. Deltas require adjacent complete pairs. A missing or unverified slot is distinct from zero. The quality report is a manually reviewed aggregate with a fixed observation time. It does not change the historical evaluation.
+
 Data for the monitor and all portal intake receipts comes from [The GDELT Project](https://www.gdeltproject.org/). Please retain this credit and link if sharing the aggregates.
 
 The [full portal preview](portal/?overview=202604-en&intake=1#/overview) also shows selected receipts from an independent scheduled collector. These are static aggregates. Events and GKG count different units and cannot be added or used as intent counts. The portal verifies each file against the selected SHA-256 and schema. The [receipt index](portal/overview/receipts/index.json) can retain earlier, verified batches for recovery. Collection on the receiver continues when the browser closes. There is no direct connection from the public page to that receiver.
