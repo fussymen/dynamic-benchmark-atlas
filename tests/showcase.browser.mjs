@@ -381,6 +381,21 @@ async function routes(width) {
   await page.click('[data-suite=primary]');
   await page.waitForSelector('th[data-col=jailbreak_a_rate]');
   assert.doesNotMatch(page.url(),/suite=extension/);
+  if (width === 1366) {
+    // Reopen plots drawn at a larger width without refreshing or discarding state.
+    for (const route of ['space','radar36','submit']) await visit(route);
+    await page.setViewportSize({width:390,height:844});
+    for (const route of ['space','radar36','submit']) {
+      await page.click('.topbar [data-route="'+route+'"]');
+      await page.waitForFunction(name => {
+        const plots = document.querySelectorAll('#page-'+name+'.active .js-plotly-plot');
+        return plots.length && document.documentElement.scrollWidth <= 390 &&
+          [...plots].every(plot => Math.abs(plot.clientWidth -
+            plot.querySelector('.svg-container')?.clientWidth) <= 2);
+      },route);
+    }
+    console.log('revisited charts at 390 OK');
+  }
   await close();
 }
 
