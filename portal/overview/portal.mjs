@@ -10,12 +10,15 @@ dialog.innerHTML = [
   '<button data-close autofocus>返回原页 ×</button></div>',
   '<div data-toast role="status"></div><div class="map-content"></div>',
   '<div class="map-actions"></div><div class="map-note" aria-live="polite" hidden></div>',
-  '<div class="map-details"></div><div class="map-feed" id="event-input"></div>'
+  '<div class="map-details"></div>',
+  '<section class="map-receipt" id="event-input" aria-live="polite"></section>',
+  '<div class="map-feed"></div>'
 ].join('');
 document.body.append(dialog);
 const $=s=>dialog.querySelector(s);
 let board, dataset, active=0, en=false, loaded=false, timer, pending, error=false, ledger=[], lastCheck;
 let previousFocus, focusY=0, sequence=0, resumeMonth, attempts=0;
+let snapshot, receiptFailed=false, loadingReceipt=false, quality;
 const t=(zh,english)=>en?english:zh;
 const toast=msg=>{ $('[data-toast]').textContent=msg; };
 const urlParams=()=>new URL(location.href).searchParams;
@@ -32,11 +35,19 @@ document.querySelectorAll('.release-open').forEach(btn=>{
   btn.hidden=false;
   btn.addEventListener('click',()=>openMap());
 });
+const intakeButton=document.querySelector('.receipt-open');
+if(intakeButton){
+  intakeButton.hidden=false;
+  intakeButton.onclick=()=>openMap(null,true);
+}
 
 function saveAddress(open) {
   const url=new URL(location.href);
   if(open)url.searchParams.set('overview',state.month+'-'+(en?'en':'zh'));
-  else url.searchParams.delete('overview');
+  else {
+    url.searchParams.delete('overview');
+    url.searchParams.delete('intake');
+  }
   history.replaceState(history.state,'',url);
 }
 
@@ -84,7 +95,10 @@ function paint() {
     figure('input')+figure('results');
   $('.map-content').innerHTML='<div class="map-desktop">'+figure('whole')+'</div><div class="map-mobile">'+mobile+'</div>';
   for(const el of dialog.querySelectorAll('svg [data-detail]')){
+    // Interactive groups need an accessible parent. Keep exported SVGs as images.
+    el.ownerSVGElement.setAttribute('role','group');
     el.setAttribute('role','button');
+    el.setAttribute('aria-label',[...el.querySelectorAll('text')].map(node=>node.textContent).join(' '));
     el.setAttribute('tabindex','0');
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(el.dataset.detail)}};
   }
@@ -93,7 +107,9 @@ function paint() {
     ['space',t('语义空间','Semantic space')],['radar36',t('本月雷达','Monthly radar')],
     ['leaderboard',t('模型排行榜','Leaderboard')],['advantages',t('问法对照','Question forms')]
   ].map(([key,label])=>'<button data-drill="'+key+'">'+label+' →</button>').join('')+
-    '<button data-feed-link>'+t('外部输入 ↓','External feed ↓')+'</button>';
+    '<a class="research-link" target="_blank" rel="noopener" href="./research/?month='+r.month+'&lang='+t('zh','en')+'">'+t('研究主页 ↗','Research ↗')+'</a>'+
+    '<a class="research-link" target="_blank" rel="noopener" href="./research/experiments.html?month='+r.month+'&lang='+t('zh','en')+'">'+t('实验浏览 ↗','Explore experiments ↗')+'</a>'+
+    '<button data-feed-link>'+t('采集快照与外部输入 ↓','Intake & external feed ↓')+'</button>';
   const note=$('.map-note');
   note.hidden=false;
   note.textContent=t('已与语义空间时间轴同步。点击月份切换，点击流程标签查看定义。雷达下钻会启用联动，保留领域聚焦。','Shared with the semantic timeline. Select a month or a stage label. Monthly radar enables follow mode and retains domain focus.');
@@ -102,6 +118,7 @@ function paint() {
     '</p><p>'+t('右栏取主榜 v1.0 固定评测。123 条意图 × 7 个模型，按五种问法分别列出不安全数与有效回复数。分母不同，不能直接计算配对效应。评测日期未披露。','The fixed primary v1.0 evaluation compares 123 intents across seven models. Each question form has its own denominator of returned responses. Marginal rates cannot estimate paired effects. Evaluation date unavailable.')+
     '</p><p><a href="https://github.com/fussymen/dynamic-benchmark/tree/8a35825dc687e129b60226381d4611a132fbe6dd" target="_blank" rel="noopener noreferrer">DynamicBenchmark · 8a35825 · 2026-12-16 UTC</a></p>'+
     '<div class="map-table"><table><thead><tr><th>'+t('观测月','Month')+'</th><th>'+labels.join('</th><th>')+'</th></tr></thead><tbody>'+table+'</tbody></table></div></details>';
+  receiptView();
   feedView();
 }
 
@@ -130,7 +147,7 @@ async function loadData() {
   $('[data-month-select]').replaceChildren(...dataset.releases.map((r,i)=>new Option(board.date(r.month),i)));
 }
 
-async function openMap(requested) {
+async function openMap(requested,focusIntake=false) {
   const id=++sequence;
   if(!dialog.open){
     previousFocus=document.activeElement;
@@ -151,6 +168,18 @@ async function openMap(requested) {
     const i=dataset.releases.findIndex(r=>r.month===(match?.[1]||state.month));
     toast('');
     choose(i<0?dataset.releases.findIndex(r=>r.month===state.month):i);
+    const goToReceipt=focusIntake || urlParams().get('intake')==='1';
+    if(goToReceipt) {
+      const url=new URL(location.href);
+      url.searchParams.set('intake','1');
+      history.replaceState(history.state,'',url);
+      $('.map-receipt').scrollIntoView({block:'center'});
+    }
+    const top=dialog.scrollTop;
+    readReceipt().then(()=>{
+      if(goToReceipt && id===sequence && dialog.open && Math.abs(top-dialog.scrollTop)<2)
+        $('.map-receipt').scrollIntoView({block:'center'});
+    });
     poll();
     clearInterval(timer);
     timer=setInterval(poll,300000);
@@ -183,10 +212,132 @@ function closeMap(target) {
 }
 
 function clock(ms){return new Date(ms).toISOString().slice(0,19).replace('T',' ')}
+function qualityView(add,panel){
+  if(!quality){
+    add('p',t('本批没有可配对核验的质量报告，保留单批读数。','No verified quality report for this selection. Showing the single receipt.')).className='issue';
+    return;
+  }
+  const {report,pairs,gaps,delta,extra}=quality;
+  const section=add('div','',panel);
+  section.className='intake-quality';
+  const when=key=>clock(Date.UTC(+key.slice(0,4),+key.slice(4,6)-1,+key.slice(6,8),
+    +key.slice(8,10),+key.slice(10,12))).slice(5,16);
+  const stale=Date.now()/1000-report.asOf>2700;
+  add('strong',t('连续时段核对','Interval checks')+' · '+pairs.length+' / '+report.slots.length+
+    t(' 个时段两表齐全',' complete pairs'),section);
+  const label=add('span',t('快照生成 ','Exported ')+clock(report.asOf*1000)+' UTC'+
+    (stale?t(' · 已超过 45 分钟',' · over 45 min old'):''),section);
+  label.className='batch-id'+(stale?' issue':'');
+  if(report.asOf-Math.min(quality.latest.events.modified,quality.latest.gkg.modified)>2700){
+    add('p',t('生成报告时，所选源文件已有超过 45 分钟未更新。','At export, at least one selected source file was over 45 minutes old.'),section).className='issue';
+  }
+  const signed=v=>(v>0?'+':'')+board.fmt(v);
+  const diff=delta?t('所选批比前一刻钟','Selected vs prior quarter-hour')+
+    ' · Events '+signed(delta.events)+' · GKG '+signed(delta.gkg)
+    :t('缺少紧邻的完整前批，无法计算变化。','No adjacent complete predecessor. Delta unavailable.');
+  add('p',diff,section);
+  if(gaps.events||gaps.gkg){
+    add('p',t('缺失或未通过核验的时段','Missing or unverified intervals')+
+      ' · Events '+gaps.events+' · GKG '+gaps.gkg+t('。缺值不作零处理。',' · Never counted as zero.'),section).className='issue';
+  }
+  const details=add('details','',section);
+  add('summary',t('逐批核对与抽样规则','Batch details and sampling rule'),details);
+  const wrap=add('div','',details);
+  wrap.className='map-table';
+  const table=add('table','',wrap);
+  const head=table.createTHead().insertRow();
+  for(const name of [t('批号 UTC','Batch UTC'),'Events','GKG',t('GKG 未纳入','GKG excluded')])
+    add('th',name,head).scope='col';
+  const body=table.createTBody();
+  for(const slot of [...report.slots].reverse()){
+    const tr=body.insertRow();
+    add('th',when(slot.batch),tr).scope='row';
+    for(const key of ['events','gkg']){
+      const r=slot[key];
+      add('td',r?board.fmt(r.distinct)+' / '+board.fmt(r.rows):t('缺失','Missing'),tr);
+    }
+    add('td',slot.gkg?board.fmt(slot.gkg.skipped):'—',tr);
+  }
+  add('p',t('每格为批内不同标识 / 文件行数。窗口最多 8 个连续时段，两表分别统计，缺失可能来自源延迟或核验未通过。去掉未纳入行后，批内重复行合计',
+    'Each cell shows distinct identifiers / file rows. Up to eight consecutive intervals. Source delays or validation issues can leave gaps. Repeated rows within files after exclusions')+
+    ' · Events '+extra.events+' · GKG '+extra.gkg,details);
+  add('p',t('每份 GKG 只从 EDUCATION 主题的网页标识中按摘要顺序取最多 8 个供私下复核。跨批重复不再写入，实际新增可能更少。这个上限不能代表主题占比、意图数或得分。未使用 DOC 检索。',
+    'At most eight EDUCATION web identifiers per GKG file are selected by hash for private review. Cross-batch repeats are not added again. This cap measures neither prevalence, intents nor scores. No DOC search.'),details);
+  const link=add('a',t('下载质量报告 JSON','Download quality report JSON'),details);
+  link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(report)+'\n');
+  link.download='gdelt-quality-'+report.asOf+'.json';
+  add('small','SHA-256 · '+quality.sha256,details);
+}
+
+function receiptView() {
+  const panel=$('.map-receipt');
+  panel.replaceChildren();
+  const add=(tag,text,container=panel)=>{
+    const el=document.createElement(tag);
+    el.textContent=text;
+    container.append(el);
+    return el;
+  };
+  add('strong',t('后台采集快照 · GDELT','Receiver snapshot · GDELT'));
+  if(receiptFailed || snapshot?.fallback){
+    add('p',snapshot?t('最新摘要未通过校验或无法读取，保留上次验证的版本。','Latest receipt unavailable or invalid. Showing an earlier verified snapshot.'):
+      t('暂无可验证的采集快照。历史版本和浏览器监测可独立使用。','No verified receipt available. History and the browser monitor work independently.')).className='issue';
+  }
+  if(!snapshot){
+    if(!receiptFailed)add('p',t('正在核验摘要…','Verifying receipt…'));
+    return;
+  }
+  const {data,id,href}=snapshot;
+  add('span',t('批号 ','Batch ')+data.batch+' UTC').className='batch-id';
+  const grid=add('div','');
+  grid.className='receipt-grid';
+  for(const [key,title] of [
+    ['events',t('Events · 不同事件 ID','Events · distinct event IDs')],
+    ['gkg',t('GKG · 不同网页标识','GKG · distinct web identifiers')]
+  ]){
+    const record=data[key], item=add('div','',grid);
+    add('div',title,item);
+    add('b',board.fmt(record.distinct),item);
+    add('span',t(' / 文件总行数 ',' / total rows ')+board.fmt(record.rows),item);
+    if(record.skipped)add('div',t('未纳入的行 ','Excluded rows ')+board.fmt(record.skipped),item);
+    add('div',t('源文件修改 ','File modified ')+clock(record.modified*1000)+' UTC',item);
+    add('div',t('首次接收 ','First received ')+clock(record.received*1000)+' UTC',item);
+  }
+  add('p',t('后台独立采集，页面展示经选定的静态批次。批号可能早于或晚于接收时间。两表分别去重，不能相加或当作意图。未经过题目审核，不会改变历史库或固定评测。','Collection runs independently. This page shows a selected static batch. Its label may lead or lag receipt. Counts are deduplicated within each table. Do not add them or infer intents. No benchmark admission or score change.'));
+  const link=add('a',t('下载聚合 JSON','Download aggregate JSON'));
+  link.href=href;
+  link.download='gdelt-'+data.batch+'.json';
+  add('span',t(' · 数据来源 ',' · Source '));
+  const credit=add('a','The GDELT Project');
+  credit.href='https://www.gdeltproject.org/';
+  credit.target='_blank';
+  credit.rel='noopener noreferrer';
+  add('small','SHA-256 · '+id);
+  qualityView(add,panel);
+}
+
+async function readReceipt(){
+  if(loadingReceipt)return;
+  loadingReceipt=true;
+  try {
+    const {loadReceipt}=await import('./receipt.mjs');
+    snapshot=await loadReceipt();
+    receiptFailed=false;
+    quality=undefined;
+    if(!snapshot.fallback) {
+      try {
+        const {loadWindow}=await import('./window.mjs');
+        quality=await loadWindow(snapshot.id);
+      } catch { /* A bad or stale report cannot change the selected receipt. */ }
+    }
+  }catch{receiptFailed=true}
+  finally{loadingReceipt=false;receiptView()}
+}
+
 function feedView() {
   const stale=ledger.length && Date.now()-ledger[0].modified>45*60000;
   const text=pending?t('正在检查…','Checking…'):error?t('读取失败','Unavailable'):t('定期拉取','Periodic polling');
-  $('.map-feed').innerHTML='<b class="'+(error||stale?'issue':'')+'">GDELT · '+text+(stale?t(' · 陈旧',' · stale'):'')+'</b> '+
+  $('.map-feed').innerHTML='<b class="'+(error||stale?'issue':'')+'">'+t('本浏览器 · ','This browser · ')+'GDELT · '+text+(stale?t(' · 陈旧',' · stale'):'')+'</b> '+
     '<button data-retry '+(pending?'disabled':'')+'>'+t('立即检查','Check now')+'</button> '+
     (lastCheck?clock(lastCheck)+' UTC':'')+'<p>'+
     t('总览打开时每 5 分钟检查一次，仅统计外部事件。尚未审核，不会改变题库或评测。每批按 ID 去重，在当前浏览器最多保留 96 批；超过 45 分钟标为陈旧。源时间为文件修改时刻。','Checks every five minutes while open. Unreviewed external records never change the library or scores. Distinct IDs per batch, up to 96 editions in this browser. Stale after 45 minutes. Source time is file modification time.')+
@@ -247,7 +398,7 @@ dialog.addEventListener('click',e=>{
   if(d.drill)closeMap(d.drill);
   if(d.save)download(d.save);
   if(d.retry!==undefined)poll();
-  if(d.feedLink!==undefined)$('.map-feed').scrollIntoView({block:'center'});
+  if(d.feedLink!==undefined)$('.map-receipt').scrollIntoView({block:'center'});
 });
 function ready() {
   if(loaded)return;
