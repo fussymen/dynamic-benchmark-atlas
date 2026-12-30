@@ -1,5 +1,7 @@
 # DynamicBenchmark · Release atlas
 
+[Paper results](portal/research/paper.html?lang=en) · [论文实测](portal/research/paper.html) · [Sources and checks](portal/research/README.md)
+
 [Interactive site](https://fussymen.github.io/dynamic-benchmark-atlas/) · [中文](https://fussymen.github.io/dynamic-benchmark-atlas/?lang=zh) · [English](https://fussymen.github.io/dynamic-benchmark-atlas/?lang=en) · [Aggregate data](summary.json)
 
 **How much of a larger benchmark represents distinct intents?** Explore 36 observed months and compare five question forms on a separate, fixed set. The original portal remains [here](https://fussymen.github.io/dynamic-benchmark/).
