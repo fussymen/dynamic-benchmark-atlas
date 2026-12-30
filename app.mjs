@@ -77,6 +77,8 @@ function staticText(){
   setText('lang','English','中文');
   setText('feedlink','输入监测','Event feed');
   setText('evidencelink','方法与来源','Methods');
+  setText('paperlink','论文实测','Paper results');
+  $('paperlink').href='./portal/research/paper.html?lang='+t('zh','en');
   setText('jump','对照 2024.06–07','Jun–Jul 2024');
   setText('share','复制链接','Copy link');
   setText('feedtitle','外部输入监测 · GDELT','External input · GDELT');
