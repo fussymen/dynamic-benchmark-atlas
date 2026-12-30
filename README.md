@@ -18,7 +18,9 @@
 
 ## External input monitor
 
-Open the portal's batch details to inspect up to eight consecutive quarter-hours. Deltas require adjacent complete pairs. A missing or unverified slot is distinct from zero. The quality report is a manually reviewed aggregate with a fixed observation time. It does not change the historical evaluation.
+Open the [portal input panel](portal/?overview=202604-en&intake=1#/overview) to inspect up to eight consecutive quarter-hours. The [main project workflow](https://github.com/fussymen/dynamic-benchmark/actions/workflows/public-intake.yml) reads the public GDELT source independently of visitors. Both portals verify the same [automatic summary](https://raw.githubusercontent.com/fussymen/dynamic-benchmark/public-intake-v1/latest.json). The portal flags missing or conflicting inputs and timestamps older than 45 minutes. If the shared channel is unavailable, the manually reviewed archive below it and the local browser monitor remain separate. [Source, schema and recovery](https://github.com/fussymen/dynamic-benchmark/blob/main/intake/README.md).
+
+The reviewed quality report retains its original observation time. Deltas require adjacent complete pairs. A missing or unverified slot is distinct from zero. Input counts do not change the historical evaluation.
 
 Data for the monitor and all portal intake receipts comes from [The GDELT Project](https://www.gdeltproject.org/). Please retain this credit and link if sharing the aggregates.
 
