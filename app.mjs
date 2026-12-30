@@ -1,3 +1,5 @@
+import {localLedger,loadAuto,eventRows,freshness} from './portal/overview/automatic.mjs';
+let verified;
 import {graphic,fmt,date} from './graphic.mjs';
 import {refresh,store,time,cadence,staleAfter} from './feed.mjs';
 const $=id=>document.getElementById(id);
@@ -82,10 +84,11 @@ function staticText(){
   setText('jump','对照 2024.06–07','Jun–Jul 2024');
   setText('share','复制链接','Copy link');
   setText('feedtitle','外部输入监测 · GDELT','External input · GDELT');
-  setText('feednote','页面打开时每 5 分钟检查 GDELT 2.0 事件文件。仅统计外部候选事件记录，尚未筛选或人工复核，不会改变上方题库或模型结果。','Every five minutes while this page is open, the browser checks GDELT 2.0 event files. These external records have not been screened or reviewed. They do not modify the library or scores.');
+  if(localLedger) setText('feednote','后台独立采集，此处每 5 分钟重读本站只读汇总。按批内事件 ID 去重，缺失不计作零，不改变题库或评测。','The receiver runs independently. This view rereads public counts every five minutes. Distinct event IDs per batch. Missing is not zero. No change to the library or scores.');
+  else setText('feednote','页面打开时每 5 分钟检查 GDELT 2.0 事件文件。仅统计外部候选事件记录，尚未筛选或人工复核，不会改变上方题库或模型结果。','Every five minutes while this page is open, the browser checks GDELT 2.0 event files. These external records have not been screened or reviewed. They do not modify the library or scores.');
   setText('retry','立即检查','Check now');
   setText('feedmethod','时间与去重口径','Clocks and deduplication');
-  $('feedbody').innerHTML='<p>'+t('使用事件表的批次元数据。批次标签可能领先墙钟。源时间取文件 Last-Modified，接收时间取本浏览器读完文件的时刻，统一为 UTC。每批按事件 ID 去重，批次按时间键与文件摘要校验。浏览器本地最多保留 96 个聚合版本，断开期间可能缺批。超过 45 分钟标为陈旧。','Batch labels can lead wall time. Source time is file Last-Modified. Receipt is when this browser finishes reading the file. All times are UTC. Count unique event IDs within a batch and validate each edition by key and digest. This browser keeps up to 96 aggregate editions. Gaps can occur while closed. Data over 45 minutes old is stale.')+'</p>'+
+  $('feedbody').innerHTML='<p>'+(localLedger?t('批号可能领先墙钟。源时间取文件修改时间，首次接收由后台记录。最多 8 个时段，超过 45 分钟标记为陈旧。','Labels can lead wall time. Times reflect file modification and server receipt. At most eight intervals. Stale after 45 minutes.') : t('使用事件表的批次元数据。批次标签可能领先墙钟。源时间取文件 Last-Modified，接收时间取本浏览器读完文件的时刻，统一为 UTC。每批按事件 ID 去重，批次按时间键与文件摘要校验。浏览器本地最多保留 96 个聚合版本，断开期间可能缺批。超过 45 分钟标为陈旧。','Batch labels can lead wall time. Source time is file Last-Modified. Receipt is when this browser finishes reading the file. All times are UTC. Count unique event IDs within a batch and validate each edition by key and digest. This browser keeps up to 96 aggregate editions. Gaps can occur while closed. Data over 45 minutes old is stale.'))+'</p>'+
   link('https://www.gdeltproject.org/data.html','The GDELT Project')+' · '+link('https://data.gdeltproject.org/gdeltv2/lastupdate.txt',t('批次清单','Manifest'))+' · '+link('https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf',t('字段文档','Codebook'));
   setText('sources','证据与适用范围','Evidence and scope');
   setText('tabletitle','展开 36 个观测版本','All 36 observed editions');
@@ -101,6 +104,26 @@ function staticText(){
   renderFeed();
 }
 function renderFeed(){
+  if (localLedger) {
+    const details=$('receiver-detail');
+    details.replaceChildren();
+    if (verified) {
+      const {data,pairs,gaps,backup,failed}=verified;
+      const {stale,older}=freshness(verified);
+      const status=document.createElement('p');
+      status.textContent=t('双表齐全 ','Complete pairs ')+pairs.length+'/'+data.slots.length+
+        t(' · 缺批 ',' · Gaps ')+'Events '+gaps.events+' / GKG '+gaps.gkg+
+        t(' · 冲突 ',' · Conflicts ')+data.conflicts.length+
+        (failed||backup?t(' · 已回退',' · Fallback'):'')+
+        (stale?t(' · 陈旧',' · Stale'):'')+(older?t(' · 最新时段未齐',' · Latest incomplete'):'')+
+        ' · '+iso(data.asOf*1000)+' UTC';
+      details.append(status);
+    }
+    const link=document.createElement('a');
+    link.href='./portal/?overview=202604-'+(en?'en':'zh')+'&intake=1#/overview';
+    link.textContent=t('核对双表、摘要与下载','Inspect both tables, digest and download');
+    details.append(link);
+  }
   const newest=historyRows[0], stale=newest && Date.now()-newest.modified>staleAfter;
   $('state').dataset.issue=String(Boolean(failure||stale));
   $('state').textContent=busy?t('检查中…','Checking…'):failure?t('读取失败 · 可重试','Unavailable · retry'):newest?t('定期拉取','Periodic polling'):t('等待数据','Waiting');
@@ -117,11 +140,17 @@ async function poll(){
  if(busy)return;
  busy=true;checked=Date.now();renderFeed();
  try {
+   if (localLedger) {
+     verified=await loadAuto(verified);
+     historyRows=eventRows(verified);
+     failure=verified.failed || verified.backup || verified.data.status!=='ok';
+     return;
+   }
    historyRows=await store();renderFeed();
    historyRows=await refresh();failure=false;
  }catch{
    failure=true;
-   try{historyRows=await store()}catch{}
+   if(!localLedger)try{historyRows=await store()}catch{}
  }finally{busy=false;renderFeed()}
 }
 async function load(){
